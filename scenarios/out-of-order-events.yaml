@@ -1,0 +1,24 @@
+name: out-of-order-events
+description: >
+  A payment.failed event is (incorrectly) delivered before the
+  payment.captured event for the same payment — simulating a race
+  between two webhook deliveries. The final state must reflect the
+  verified captured payment, not whichever event arrived first, and
+  exactly one ticket must be issued.
+severity: high
+difficulty: advanced
+estimated_duration_seconds: 2
+payment:
+  id: pay_test_ooo001
+  order_id: order_test_ooo001
+  amount: 49900
+events:
+  - type: payment.failed
+    delivery_count: 1
+  - type: payment.captured
+    delivery_count: 1
+assertions:
+  - name: final-state-is-captured
+    expression: payment_state(payment_id) == "captured"
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1

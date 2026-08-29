@@ -1,0 +1,20 @@
+name: duplicate-webhook
+description: >
+  A payment.captured event is delivered twice, simulating Razorpay's
+  at-least-once webhook delivery guarantee. The merchant must not issue
+  two tickets for one payment.
+severity: critical
+difficulty: beginner
+estimated_duration_seconds: 2
+payment:
+  id: pay_test_dup001
+  order_id: order_test_dup001
+  amount: 49900
+events:
+  - type: payment.captured
+    delivery_count: 2
+assertions:
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1
+  - name: exactly-one-fulfillment
+    expression: fulfillments(payment_id) == 1

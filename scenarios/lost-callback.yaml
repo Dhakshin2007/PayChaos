@@ -1,0 +1,23 @@
+name: lost-callback
+description: >
+  The payment succeeds, but the browser callback (client redirect) never
+  reaches the merchant. The webhook path must still confirm the payment
+  and issue exactly one ticket — the order must not be stuck or
+  permanently marked failed.
+severity: high
+difficulty: intermediate
+estimated_duration_seconds: 2
+payment:
+  id: pay_test_lc001
+  order_id: order_test_lc001
+  amount: 49900
+events:
+  - type: payment.captured
+    delivery_count: 1
+browser_callback:
+  drop: true
+assertions:
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1
+  - name: order-not-failed
+    expression: order_state(payment_id) != "failed"

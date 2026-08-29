@@ -1,0 +1,16 @@
+name: generated-scenario-061566
+description: 'Auto-generated (heuristic mode, no API key configured) from: "..."'
+severity: high
+difficulty: intermediate
+estimated_duration_seconds: 2
+payment:
+  id: pay_test_gen061566
+  order_id: order_test_gen061566
+  amount: 49900
+events:
+  - type: payment.captured
+assertions:
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1
+  - name: exactly-one-fulfillment
+    expression: fulfillments(payment_id) == 1

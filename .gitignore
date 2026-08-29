@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+reports/*.html
+reports/*.md
+.env
+.env.local
+ci-summary.json
+*.log
+.DS_Store

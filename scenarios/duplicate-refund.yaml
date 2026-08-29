@@ -1,0 +1,19 @@
+name: duplicate-refund
+description: >
+  A refund.created event is delivered twice (client retried after a
+  timeout). Only one refund should ever be recorded.
+severity: critical
+difficulty: intermediate
+estimated_duration_seconds: 2
+payment:
+  id: pay_test_rfd001
+  order_id: order_test_rfd001
+  amount: 49900
+events:
+  - type: payment.captured
+    delivery_count: 1
+  - type: refund.created
+    delivery_count: 2
+assertions:
+  - name: single-refund
+    expression: refunds(payment_id) == 1

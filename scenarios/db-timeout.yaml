@@ -1,0 +1,22 @@
+name: db-timeout
+description: >
+  The payment is captured, but the merchant database fails on the first
+  processing attempt (simulated). The webhook sender must retry, and
+  fulfillment must occur exactly once after recovery — no double
+  fulfillment, no lost fulfillment.
+severity: critical
+difficulty: advanced
+estimated_duration_seconds: 3
+payment:
+  id: pay_test_dbto001
+  order_id: order_test_dbto001
+  amount: 49900
+events:
+  - type: payment.captured
+    delivery_count: 1
+    db_failure_once: true
+assertions:
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1
+  - name: exactly-one-fulfillment
+    expression: fulfillments(payment_id) == 1

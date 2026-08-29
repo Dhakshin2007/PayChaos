@@ -1,0 +1,23 @@
+name: delayed-webhook
+description: >
+  The payment is captured, but the webhook arrives late. The order must
+  remain in a safe state and eventually reconcile once the webhook
+  lands — the merchant must not fulfill early or incorrectly.
+  (delay compressed to 3s for demo purposes; represents the PRD's
+  10-minute delay scenario)
+severity: high
+difficulty: intermediate
+estimated_duration_seconds: 4
+payment:
+  id: pay_test_delay001
+  order_id: order_test_delay001
+  amount: 49900
+events:
+  - type: payment.captured
+    delivery_count: 1
+    delay_ms: 3000
+assertions:
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1
+  - name: exactly-one-fulfillment
+    expression: fulfillments(payment_id) == 1

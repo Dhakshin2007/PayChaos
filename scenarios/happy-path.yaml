@@ -1,0 +1,19 @@
+name: happy-path
+description: >
+  A single payment.captured webhook is delivered exactly once. No chaos
+  injected — this is the baseline that must always pass.
+severity: critical
+difficulty: beginner
+estimated_duration_seconds: 2
+payment:
+  id: pay_test_hp001
+  order_id: order_test_hp001
+  amount: 49900
+events:
+  - type: payment.captured
+    delivery_count: 1
+assertions:
+  - name: exactly-one-ticket
+    expression: tickets(payment_id) == 1
+  - name: exactly-one-fulfillment
+    expression: fulfillments(payment_id) == 1

@@ -1,0 +1,26 @@
+{
+  "name": "paychaos",
+  "version": "0.1.0",
+  "description": "Payment chaos-engineering and financial-correctness testing platform for merchant staging environments.",
+  "type": "module",
+  "bin": {
+    "paychaos": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "start:merchant": "node dist/merchant/merchant-app.js",
+    "cli": "node dist/cli.js",
+    "dashboard": "node dist/dashboard/server.js"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "express": "^4.19.2",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.5.0",
+    "typescript": "^5.5.4"
+  }
+}

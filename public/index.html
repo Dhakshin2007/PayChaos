@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PayChaos — Payment Chaos Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="gate-mark" aria-hidden="true">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">PayChaos</span>
+          <span class="brand-sub">payment chaos console</span>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button data-route="setup">Setup</button>
+        <button data-route="scenarios">Scenarios</button>
+        <button data-route="runner">Runner</button>
+        <button data-route="fuzz">Fuzz</button>
+        <button data-route="report">Report</button>
+        <button data-route="history">History</button>
+      </nav>
+      <div class="safe-badge">SAFE MODE — no real money used</div>
+    </header>
+
+    <main id="screen" class="screen"></main>
+
+    <footer class="footbar">
+      <span>PayChaos MVP · synthetic + Razorpay Test Mode · local dashboard</span>
+    </footer>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
