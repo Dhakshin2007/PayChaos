@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PayChaos — How it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a; --panel: #101828; --panel-raised: #1a2740; --border: #24304a; --border-soft: #1c2740;
+    --text: #e8edf6; --muted: #8695b3; --muted-2: #5c6a89;
+    --brass: #d99a3f; --brass-dim: #9c7638;
+    --pass: #3ecf8e; --pass-dim: rgba(62,207,142,0.14);
+    --blocked: #f0524a; --blocked-dim: rgba(240,82,74,0.14);
+    --font-display: "Space Grotesk", "Inter", sans-serif;
+    --font-body: "Inter", -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  body {
+    background-image:
+      radial-gradient(1200px 480px at 15% -10%, rgba(217,154,63,0.07), transparent 60%),
+      radial-gradient(900px 400px at 100% 0%, rgba(62,207,142,0.05), transparent 55%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; }
+
+  header { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--brass); margin-bottom: 10px;
+  }
+  h1 { font-family: var(--font-display); font-size: 34px; font-weight: 700; margin: 0 0 12px; line-height: 1.15; }
+  .lede { color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 640px; }
+
+  .thesis {
+    margin: 32px 0 44px; padding: 20px 22px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--border-soft);
+    font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; color: var(--text);
+  }
+  .thesis strong { color: var(--brass); }
+
+  .diagram-shell {
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: 14px;
+    padding: 8px; margin-bottom: 44px; overflow-x: auto;
+  }
+  svg { display: block; min-width: 900px; }
+
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin: -20px 0 44px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 7px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+  h2 { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 0 0 18px; }
+
+  .steps { counter-reset: step; margin-bottom: 44px; }
+  .step { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border-soft); }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    counter-increment: step; flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px;
+    background: var(--panel-raised); border: 1px solid var(--border); color: var(--brass);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-num::before { content: counter(step); }
+  .step-body strong { display: block; font-size: 14.5px; margin-bottom: 3px; }
+  .step-body span { color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+
+  .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .proof-card {
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px 16px;
+  }
+  .proof-card .tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--pass); margin-bottom: 6px; display: block; }
+  .proof-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 11px; color: var(--muted-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">PayChaos — request flow</div>
+    <h1>Where the decision happens, and where AI is allowed to speak</h1>
+    <p class="lede">One diagram, one rule: a deterministic engine decides PASS or BLOCKED from real observed state. AI is invoked strictly afterward, reads only that already-fixed evidence, and narrates it — it has no path back into the decision.</p>
+  </header>
+
+  <div class="thesis">
+    <strong>The one rule this whole system is built around:</strong> evidence flows forward into the AI explainer. The verdict never flows backward out of it. Every arrow in the diagram below either respects that rule or is explicitly marked as forbidden.
+  </div>
+
+  <div class="diagram-shell">
+    <svg viewBox="0 0 1180 620" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8695b3"/>
+        </marker>
+        <marker id="arrowBrass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#d99a3f"/>
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#f0524a"/>
+        </marker>
+      </defs>
+
+      <style>
+        .box { fill: #16203380; stroke: #24304a; stroke-width: 1.4; rx: 10; }
+        .box-raised { fill: #1a2740; stroke: #2c3a58; stroke-width: 1.4; rx: 10; }
+        .box-gate { fill: #1f1408; stroke: #d99a3f; stroke-width: 1.8; rx: 10; }
+        .box-ai { fill: #101c17; stroke: #3ecf8e; stroke-width: 1.4; rx: 10; stroke-dasharray: 4 3; }
+        .label { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; fill: #e8edf6; }
+        .sublabel { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; fill: #8695b3; }
+        .flow { stroke: #8695b3; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+        .flow-brass { stroke: #d99a3f; stroke-width: 1.8; fill: none; marker-end: url(#arrowBrass); }
+        .flow-forbidden { stroke: #f0524a; stroke-width: 1.8; fill: none; stroke-dasharray: 3 4; marker-end: url(#arrowRed); }
+        .gate-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; fill: #d99a3f; letter-spacing: 0.04em; }
+      </style>
+
+      <!-- Row 1: entry points -->
+      <rect x="30" y="30" width="190" height="56" class="box"/>
+      <text x="125" y="55" text-anchor="middle" class="label">CLI / Dashboard</text>
+      <text x="125" y="72" text-anchor="middle" class="sublabel">run · demo · fuzz</text>
+
+      <rect x="30" y="120" width="190" height="56" class="box"/>
+      <text x="125" y="145" text-anchor="middle" class="label">Scenario YAML</text>
+      <text x="125" y="162" text-anchor="middle" class="sublabel">fixed, reproducible input</text>
+
+      <!-- Injector -->
+      <rect x="280" y="75" width="190" height="56" class="box-raised"/>
+      <text x="375" y="100" text-anchor="middle" class="label">Failure Injector</text>
+      <text x="375" y="117" text-anchor="middle" class="sublabel">duplicate · delay · drop</text>
+
+      <!-- Merchant app -->
+      <rect x="530" y="75" width="210" height="56" class="box-raised"/>
+      <text x="635" y="100" text-anchor="middle" class="label">Merchant Staging App</text>
+      <text x="635" y="117" text-anchor="middle" class="sublabel">real HTTP, real state</text>
+
+      <!-- Observer -->
+      <rect x="530" y="180" width="210" height="56" class="box"/>
+      <text x="635" y="205" text-anchor="middle" class="label">Observer</text>
+      <text x="635" y="222" text-anchor="middle" class="sublabel">reads final /state</text>
+
+      <!-- Evaluator -->
+      <rect x="530" y="285" width="210" height="56" class="box-raised"/>
+      <text x="635" y="310" text-anchor="middle" class="label">Deterministic Evaluator</text>
+      <text x="635" y="327" text-anchor="middle" class="sublabel">tickets(payment_id) == 1</text>
+
+      <!-- THE GATE -->
+      <rect x="500" y="390" width="270" height="70" class="box-gate"/>
+      <text x="635" y="418" text-anchor="middle" class="label" fill="#d99a3f">VERDICT — DECIDED HERE</text>
+      <text x="635" y="437" text-anchor="middle" class="gate-label">PASS · FAIL · BLOCKED — now final</text>
+
+      <!-- AI explainer (dashed = optional) -->
+      <rect x="850" y="390" width="230" height="70" class="box-ai"/>
+      <text x="965" y="416" text-anchor="middle" class="label" fill="#3ecf8e">AI Explainer</text>
+      <text x="965" y="433" text-anchor="middle" class="sublabel">Gemini / Claude — optional</text>
+      <text x="965" y="448" text-anchor="middle" class="sublabel">reads evidence only</text>
+
+      <!-- Report + persistence -->
+      <rect x="850" y="490" width="230" height="70" class="box-raised"/>
+      <text x="965" y="518" text-anchor="middle" class="label">Report + History</text>
+      <text x="965" y="535" text-anchor="middle" class="sublabel">hash-chained, tamper-evident</text>
+
+      <!-- flows -->
+      <path class="flow" d="M220,58 C250,58 250,95 280,95"/>
+      <path class="flow" d="M220,148 C250,148 250,110 280,110"/>
+      <path class="flow" d="M470,103 L530,103"/>
+      <path class="flow" d="M635,131 L635,180"/>
+      <path class="flow" d="M635,236 L635,285"/>
+      <path class="flow-brass" d="M635,341 L635,390"/>
+
+      <!-- gate -> report (verdict + evidence, one-way) -->
+      <path class="flow-brass" d="M770,420 C810,420 810,500 850,520"/>
+      <text x="778" y="475" class="sublabel" fill="#d99a3f">verdict + evidence →</text>
+
+      <!-- gate -> AI (evidence only, one-way) -->
+      <path class="flow-brass" d="M770,410 L850,410"/>
+      <text x="785" y="400" class="sublabel" fill="#d99a3f">evidence only →</text>
+
+      <!-- AI -> report (narration text, one-way) -->
+      <path class="flow" d="M965,460 L965,490"/>
+
+      <!-- FORBIDDEN: AI back into gate -->
+      <path class="flow-forbidden" d="M850,435 C800,470 780,455 772,432"/>
+      <text x="700" y="480" class="sublabel" fill="#f0524a">✕ never feeds back into the verdict</text>
+
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:#2c3a58;border:1px solid #445068"></span> deterministic component</div>
+    <div class="legend-item"><span class="swatch" style="background:#1f1408;border:1px solid #d99a3f"></span> the gate — verdict decided here, final</div>
+    <div class="legend-item"><span class="swatch" style="background:#101c17;border:1px solid #3ecf8e"></span> AI component — optional, narration only</div>
+    <div class="legend-item"><span class="swatch" style="background:#f0524a"></span> forbidden path (enforced by code, not just convention)</div>
+  </div>
+
+  <h2>Walking through one request</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-body"><strong>A scenario runs</strong><span>The CLI or dashboard loads a fixed YAML spec (payment, events, assertions) and resets the merchant app to a clean state — every run is reproducible.</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-body"><strong>Chaos is actually injected</strong><span>The injector sends real HTTP webhook requests to a real running Express app — duplicated, delayed, dropped, or arriving out of order, exactly as Razorpay's at-least-once delivery guarantee allows in production.</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-body"><strong>Final state is observed</strong><span>After all events are delivered, the observer reads the merchant app's actual persisted state — ticket count, order state, refund count — nothing simulated or assumed.</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-body"><strong>The evaluator decides — and this is final</strong><span>A small, fixed-grammar expression parser checks each assertion against the observed state. This produces PASS, FAIL, or BLOCKED. Nothing downstream can change this.</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-body"><strong>AI narrates, if enabled</strong><span>On failure, the already-decided evidence (never raw request bodies, never the decision logic itself) is optionally sent to Gemini or Claude to write a plain-language root cause. No key configured, or the call fails? It falls back to a deterministic template automatically — the tool never breaks.</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-body"><strong>The result is written, permanently</strong><span>Report (Markdown/HTML) plus a hash-chained SQLite row — each row commits to the one before it, so <code style="color:#d99a3f">paychaos audit verify</code> can prove the history wasn't edited after the fact.</span></div>
+    </div>
+  </div>
+
+  <h2>What's actually been verified, not just built</h2>
+  <div class="proof-grid">
+    <div class="proof-card"><span class="tag">Live-tested</span><p>The full BLOCKED → fix → PASS demo, on the actual duplicate-webhook bug, in real time.</p></div>
+    <div class="proof-card"><span class="tag">Live-tested</span><p>Tamper detection — a row was deliberately edited after being written, and <code>audit verify</code> caught exactly which one.</p></div>
+    <div class="proof-card"><span class="tag">Live-tested</span><p>Real AI narration via a live Gemini API call — confirmed <code>explanation_source: "ai"</code> in a saved run, not just the fallback path.</p></div>
+    <div class="proof-card"><span class="tag">Live-tested</span><p>The chaos fuzzer's 10-variation matrix, run against both the buggy and fixed merchant app — 4/10 vs 9/10 passing, with the remaining failure being a genuine, distinct financial risk.</p></div>
+  </div>
+
+  <footer>PayChaos — payment chaos-engineering for merchant staging. SAFE MODE — no real money is ever used.</footer>
+</div>
+</body>
+</html>
